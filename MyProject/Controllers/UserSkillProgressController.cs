@@ -27,36 +27,14 @@ namespace MyProject.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            try
-            {
-                var lst = await service.GetAll();
-                return Ok(lst);
-            }
-            catch (NotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var lst = await service.GetAll();
+            return Ok(lst);
         }
         [HttpGet("my-skill-progress")]
         public async Task<IActionResult> GetMySkillProgress()
         {
-            try
-            {
-                var userId = GetUserId();
-                return Ok(await service.GetByUser(userId));
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var userId = GetUserId();
+            return Ok(await service.GetByUser(userId));
         }
 
         // GET api/<UserSkillProgressController>/5
@@ -64,19 +42,9 @@ namespace MyProject.Controllers
         [HttpGet("{skillId}")]
         public async Task<IActionResult> Get(int skillId)
         {
-            try {
-                var userId = GetUserId();
-                var UserSkillProgress = await service.GetById(userId,skillId);
-                return Ok(UserSkillProgress);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var userId = GetUserId();
+            var UserSkillProgress = await service.GetById(userId,skillId);
+            return Ok(UserSkillProgress);
         }
 
         // POST api/<UserSkillProgressController>
@@ -84,17 +52,10 @@ namespace MyProject.Controllers
         [HttpPost]
         public async Task<IActionResult> Post([FromForm] UserSkillProgressDto value)
         {
-            try
-            {
-                var userId = GetUserId();
-                value.UserId = userId;
-                var v = await service.Add(value);
-                return CreatedAtAction(nameof(Get), new { skillId = v.SkillId }, v);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var userId = GetUserId();
+            value.UserId = userId;
+            var v = await service.Add(value);
+            return CreatedAtAction(nameof(Get), new { skillId = v.SkillId }, v);
         }
 
         // PUT api/<UserSkillProgressController>/5
@@ -102,21 +63,10 @@ namespace MyProject.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int skillId, [FromBody] UserSkillProgressDto value)
         {
-            try
-            {
-                var userId = GetUserId();
+            var userId = GetUserId();
 
-                var update = await service.Update(userId,skillId, value);
-                return Ok(update);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var update = await service.Update(userId,skillId, value);
+            return Ok(update);
         }
 
         // DELETE api/<UserSkillProgressController>/5
@@ -124,19 +74,9 @@ namespace MyProject.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int skillId)
         {
-            try {
-                var userId = GetUserId();
-                await service.Delete(userId,skillId);
-                return NoContent();
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var userId = GetUserId();
+            await service.Delete(userId,skillId);
+            return NoContent();
         }
 
         private int GetUserId()

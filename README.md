@@ -276,6 +276,24 @@ One of the project's most advanced features is a **virtual English tutor** for f
 
 ## 🚀 Running the Project
 
+### 🐳 Option A: Docker (one command)
+
+Only Docker Desktop is required. Clone both repositories side by side, with these folder names:
+
+```bash
+git clone https://github.com/tehila4510/MyProject.git MyProject
+git clone https://github.com/tehila4510/glottie-frontend.git ReactProject
+cd MyProject
+docker compose up --build
+```
+
+- App: `http://localhost:5173` (stop `npm run dev` first, it uses the same port)
+- Swagger: `http://localhost:8080/swagger`
+- The database is created and filled with the questions automatically.
+- For the AI teacher, copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
+
+### Option B: Run locally
+
 ### Prerequisites
 - **.NET SDK**
 - **SQL Server** (or SQL Server Express / LocalDB)

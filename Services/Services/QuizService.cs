@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Common;
+using AutoMapper;
 using Common.Dto.Question;
 using Common.Dto.Questions;
 using Common.Dto.Sessions;
@@ -52,6 +53,12 @@ namespace Services.Services
         public async Task<int> StartSession(int userId)
         
         {
+            var user = await userRepository.GetById(userId);
+            if (user == null)
+                throw new KeyNotFoundException("User not found");
+            if (user.Hearts <= 0)
+                throw new ForbiddenException("You have no hearts left.");
+
             var openSessions = await sessionRepository
             .GetByCondition(s => s.UserId == userId && s.EndedAt == null)
             .ToListAsync();
@@ -207,7 +214,9 @@ namespace Services.Services
                 totalWeighted += levelMultiplier * timeWeight * attemptWeight;
             }
 
-            double score = (totalWeighted / 10.0) * 100;
+            // Share of the points that were available, so harder questions weigh more
+            // without letting a few correct answers reach 100.
+            double score = totalWeighted / maxPossible * 100;
             return (Math.Min(score, 100), totalQuestions, correctCount);
         }
         public int CalculateXpGained(List<UserAnswer> answers, double score)

@@ -28,6 +28,7 @@ namespace Common.Dto.Question
 
         public int QuestionTypeMask { get; set; }
 
+        public AudioTypeEnum? AudioType { get; set; }
         public string? AudioSource { get; set; }
         public byte[]? ImageUrl { get; set; }
         public IFormFile? file { get; set; }

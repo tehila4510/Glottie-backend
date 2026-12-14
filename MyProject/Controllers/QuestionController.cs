@@ -31,41 +31,20 @@ namespace MyProject.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Get()
         {
-            try
-            {
-                var lst = await service.GetAll();
-                return Ok(lst);
-            }
-            catch (NotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var lst = await service.GetAll();
+            return Ok(lst);
         }
 
         // GET api/<QuestionController>/5
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            try {
-                var userId = GetUserId();
+            var userId = GetUserId();
 
-                var q= await service.GetById(id);
-                //if (!User.IsInRole("Admin") && q.LevelId > user.CurrentLevel)
-                //       return Forbid("You do not have access to this question.");
-                return Ok(q);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var q= await service.GetById(id);
+            //if (!User.IsInRole("Admin") && q.LevelId > user.CurrentLevel)
+            //       return Forbid("You do not have access to this question.");
+            return Ok(q);
         }
         private int GetUserId()
         {
@@ -77,15 +56,8 @@ namespace MyProject.Controllers
 
         public async Task<IActionResult> Post([FromForm] QuestionDto value)
         {
-            try
-            {
-                var v = await service.Add(value);
-                return CreatedAtAction(nameof(Get), new { id = v.QuestionId }, v);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var v = await service.Add(value);
+            return CreatedAtAction(nameof(Get), new { id = v.QuestionId }, v);
         }
 
         // PUT api/<QuestionController>/5
@@ -94,18 +66,8 @@ namespace MyProject.Controllers
 
         public async Task<IActionResult> Put(int id, [FromBody] QuestionDto value)
         {
-            try { 
-                var updatedQuestion = await service.Update(id, value);
-                return Ok(updatedQuestion);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            var updatedQuestion = await service.Update(id, value);
+            return Ok(updatedQuestion);
         }
 
         // DELETE api/<QuestionController>/5
@@ -114,19 +76,8 @@ namespace MyProject.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
-            try
-            {
-                await service.Delete(id);
-                return NoContent();
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            await service.Delete(id);
+            return NoContent();
         }
     }
 }

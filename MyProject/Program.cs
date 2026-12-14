@@ -1,11 +1,13 @@
 using AutoMapper;
 using DataContext.model;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
+using MyProject.Middleware;
 using Repository.Interfaces;
 using Services.Interfaces;
 using Services.Services;
@@ -100,6 +102,14 @@ namespace MyProject
             });
 
             var app = builder.Build();
+
+            // Apply EF Core migrations on startup so a fresh database (e.g. in Docker) is created automatically
+            using (var migrationContext = new GlottieContext(connection!))
+            {
+                migrationContext.Database.Migrate();
+            }
+
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
 
             if (app.Environment.IsDevelopment())
             {

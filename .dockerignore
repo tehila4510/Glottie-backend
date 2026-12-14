@@ -1,0 +1,11 @@
+**/bin
+**/obj
+.git
+.vs
+docs
+*.md
+MyProject/appsettings.json
+.env
+
+docker
+MyProject/ProfileImages/*
