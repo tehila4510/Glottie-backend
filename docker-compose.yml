@@ -17,6 +17,7 @@ services:
 
   api:
     build: .
+    restart: unless-stopped
     ports:
       - "8080:8080"
     depends_on:
@@ -29,6 +30,33 @@ services:
       GeminiSettings__ApiKey: ${GEMINI_API_KEY:-}
     volumes:
       - profileimages:/app/ProfileImages
+
+  # One-off job: loads the questions once the API has created the schema
+  seed:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    volumes:
+      - ./docker/seed.sql:/seed.sql:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        for i in $$(seq 1 60); do
+          /opt/mssql-tools18/bin/sqlcmd -C -b -I -f 65001 -S db -U sa -P "Glottie_Str0ng!Pass" -d Glottie -i /seed.sql && exit 0
+          sleep 3
+        done
+        exit 1
+
+  web:
+    build: ../ReactProject/my-react-app
+    restart: unless-stopped
+    ports:
+      - "5173:80"   # 5173 is the origin the API allows in CORS
+    depends_on:
+      - api
 
 volumes:
   sqldata:
