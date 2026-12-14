@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Common;
+using AutoMapper;
 using Common.Dto.Question;
 using Common.Dto.Questions;
 using Common.Dto.Sessions;
@@ -56,7 +57,7 @@ namespace Services.Services
             if (user == null)
                 throw new KeyNotFoundException("User not found");
             if (user.Hearts <= 0)
-                throw new InvalidOperationException("You have no hearts left.");
+                throw new ForbiddenException("You have no hearts left.");
 
             var openSessions = await sessionRepository
             .GetByCondition(s => s.UserId == userId && s.EndedAt == null)

@@ -20,18 +20,11 @@ public class ChatController : ControllerBase
     [HttpPost("ask")]
     public async Task<IActionResult> AskTeacher([FromBody] UserRequest request)
     {
-        try
-        {
-            if (request == null || string.IsNullOrEmpty(request.Message))
-                return BadRequest("Message cannot be empty");
+        if (request == null || string.IsNullOrEmpty(request.Message))
+            return BadRequest("Message cannot be empty");
 
-            var result = await _chatService.AskTeacherAsync(request);
+        var result = await _chatService.AskTeacherAsync(request);
 
-            return Ok(result);
-        }
-        catch (Exception e)
-        {
-            return BadRequest(e.Message);
-        }
+        return Ok(result);
     }
 }

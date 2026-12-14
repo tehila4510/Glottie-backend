@@ -96,7 +96,7 @@ namespace Services.Services
         public async Task<QuestionReviewDto> SubmitAnswer(int userId, UserAnswerDto dto)
         {
             if (dto.UserId != userId)
-                throw new UnauthorizedAccessException();
+                throw new ForbiddenException("You cannot submit an answer for another user.");
 
             var answer = await repository.GetById(dto.AnswerRecordId ?? 0);
             if (answer == null)

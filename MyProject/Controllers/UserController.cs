@@ -29,30 +29,16 @@ namespace MyProject.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
-            try
-            {
-                var obj = await service.Login(dto);
-                return Ok(obj);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return Unauthorized("Invalid credentials");
-            }
+            var obj = await service.Login(dto);
+            return Ok(obj);
         }
 
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromForm] UserUpdateDto dto)
         {
-            try
-            {
-                var obj = await service.Register(dto);
-                return Ok(obj);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var obj = await service.Register(dto);
+            return Ok(obj);
         }
 
 
@@ -61,21 +47,10 @@ namespace MyProject.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            try
-            {
-                if (!IsOwnerOrAdmin(id))
-                    return Forbid();
-                var user = await service.GetById(id);
-                return Ok(user);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            if (!IsOwnerOrAdmin(id))
+                return Forbid();
+            var user = await service.GetById(id);
+            return Ok(user);
         }
 
         // PUT api/<UserController>/5
@@ -83,24 +58,10 @@ namespace MyProject.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int id, [FromForm] UserUpdateDto value)
         {
-            try {
-                if (!IsOwnerOrAdmin(id))
-                    return Forbid();
-                var updatedUser = await service.Update(id, value);
-                return Ok(updatedUser);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            if (!IsOwnerOrAdmin(id))
+                return Forbid();
+            var updatedUser = await service.Update(id, value);
+            return Ok(updatedUser);
         }
 
         // DELETE api/<UserController>/5
@@ -108,45 +69,23 @@ namespace MyProject.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            try
-            {
-                if (!IsOwnerOrAdmin(id))
-                    return Forbid();
-                await service.Delete(id);
-                return NoContent();
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch(Exception)
-            {
-                return StatusCode(500, "An error occurred while processing your request.");
-            }
+            if (!IsOwnerOrAdmin(id))
+                return Forbid();
+            await service.Delete(id);
+            return NoContent();
         }
         [Authorize]
         [HttpPost("lose-heart")]
         public async Task<IActionResult> LoseHeart()
         {
-            try
-            {
-                var userId = GetUserId();
-                var user = await service.LoseHeart(userId);
+            var userId = GetUserId();
+            var user = await service.LoseHeart(userId);
 
-                return Ok(new
-                {
-                    hasHearts = user.Hearts > 0,
-                    currentHearts = user.Hearts
-                });
-            }
-            catch (KeyNotFoundException ex)
+            return Ok(new
             {
-                return NotFound(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, ex.Message);
-            }
+                hasHearts = user.Hearts > 0,
+                currentHearts = user.Hearts
+            });
         }
 
         private int GetUserId()

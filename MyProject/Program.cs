@@ -7,6 +7,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
+using MyProject.Middleware;
 using Repository.Interfaces;
 using Services.Interfaces;
 using Services.Services;
@@ -107,6 +108,8 @@ namespace MyProject
             {
                 migrationContext.Database.Migrate();
             }
+
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
 
             if (app.Environment.IsDevelopment())
             {

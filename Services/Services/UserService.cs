@@ -63,7 +63,7 @@ namespace Services.Services
             .GetByCondition(u => u.Email == loginDto.Email).FirstOrDefaultAsync();
     
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash))
-                throw new UnauthorizedAccessException("Invalid credentials");
+                throw new UnauthorizedException("Invalid credentials");
 
             var userDto = mapper.Map<UserDto>(user);
             string token = tokenService.GenerateToken(userDto);
@@ -74,7 +74,7 @@ namespace Services.Services
         {
 
             if (await UserExists(registerDto.Email))
-                throw new InvalidOperationException($"User with email {registerDto.Email} already exists");
+                throw new BadRequestException($"User with email {registerDto.Email} already exists");
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
             registerDto.Password = hashedPassword;
 
@@ -108,7 +108,7 @@ namespace Services.Services
                 var emailExists = await repository.GetByCondition(u => u.Email == updateDto.Email && u.UserId != id).AnyAsync();
                 if (emailExists)
                 {
-                    throw new InvalidOperationException("Email is already taken by another user.");
+                    throw new BadRequestException("Email is already taken by another user.");
                 }
             }
             mapper.Map(updateDto, user);

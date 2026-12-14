@@ -116,7 +116,7 @@ namespace Services.Services
                 SkillName = GetSkillName(entity.SkillId),
 
                 ProgressPercent = CalculateProgress(entity.Mastery),
-                Accuracy = CalculateAccuracy(total, correct),
+                Accuracy = CalculateAccuracy(correct, total),
                 WeeklyXp = GetWeeklyXp(sessions),
                 LastPracticed = entity.LastPracticed
             };
