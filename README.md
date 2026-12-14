@@ -23,7 +23,7 @@
 
 <a href="docs/assets/demo.mp4"><img src="docs/assets/demo-thumbnail.png" alt="Watch the Glottie demo video" width="720" /></a>
 
-*Click to watch the 44-second demo*
+*Click to watch the 67-second demo*
 
 </div>
 
