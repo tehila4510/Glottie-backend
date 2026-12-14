@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using DataContext.model;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +19,14 @@ namespace MyProject
     {
         public static void Main(string[] args)
         {
+            // Some hosts (IIS) start the process elsewhere; settings and image folders are resolved from the current directory
+            if ((Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production") == "Production")
+                Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
             var builder = WebApplication.CreateBuilder(args);
+
+            Directory.CreateDirectory("ProfileImages");
+            Directory.CreateDirectory("QuestionImages");
 
             var connection = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -119,6 +126,8 @@ namespace MyProject
 
             app.UseHttpsRedirection();
 
+            // In production the React build is served from wwwroot
+            app.UseDefaultFiles();
             app.UseStaticFiles(); 
 
             app.UseStaticFiles(new StaticFileOptions
@@ -134,6 +143,8 @@ namespace MyProject
             app.UseAuthorization();
 
             app.MapControllers();
+            // React Router paths (/progress, /profile...) load the app
+            app.MapFallbackToFile("index.html");
 
             app.Run();
         }
