@@ -35,6 +35,10 @@ namespace MyProject.Controllers
                 var session = await service.StartSession(userId);
                 return Ok(session);
             }
+            catch (InvalidOperationException ex)
+            {
+                return StatusCode(403, ex.Message);
+            }
             catch (NotFoundException ex)
             {
                 return NotFound(ex.Message);

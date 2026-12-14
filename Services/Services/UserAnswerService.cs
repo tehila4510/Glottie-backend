@@ -125,17 +125,14 @@ namespace Services.Services
             userAnswers.Add(answer);
             _cache.Set($"UserAnswers_{userId}", userAnswers, TimeSpan.FromMinutes(30));
 
-            var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
-
-            string feedback = (bool)answer.IsCorrect
-                ? GetEncouragementMessage()
-                : $"The correct answer is: {correctOption?.OptionText}";
+            var correctOptions = question.Options.Where(o => o.IsCorrect).ToList();
 
             return new QuestionReviewDto
             {
                 IsCorrect = answer.IsCorrect,
-                FeedbackMessage = feedback,
-                CorrectAnswerText = (bool)answer.IsCorrect ? null : BuildCorrectAnswerText(question)
+                FeedbackMessage = answer.IsCorrect ? GetEncouragementMessage() : null,
+                CorrectAnswerText = answer.IsCorrect ? null : BuildCorrectAnswerText(question),
+                CorrectOptionIds = correctOptions.Select(o => o.OptionId).ToList()
             };
         }
 
@@ -145,76 +142,28 @@ namespace Services.Services
         {
             var messages = new[]
             {
-              "Amazing! Keep it up! 🌟",
-              "Excellent work! 🎉",
-              "You're on fire! 🔥",
-              "Perfect! You nailed it! 💪",
-              "Brilliant! Well done! ⭐"
+              "Keep it up!",
+              "Excellent work!",
+              "You're doing great!",
+              "Perfect, you nailed it!",
+              "Well done!"
           };
             return messages[Random.Shared.Next(messages.Length)];
         }
 
+        // Plain answer text only - the client decides how to present it.
         private string BuildCorrectAnswerText(Question question)
         {
-            var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
-            if (correctOption == null) return string.Empty;
-
-            if (question.HasQuestionType(QuestionTypeEnum.FillInTheBlank) ||
-                question.HasQuestionType(QuestionTypeEnum.ClozeTest))
-            {
-                return question.QuestionText
-                    .Replace("___", correctOption.OptionText)
-                    .Replace($"({ExtractHint(question.QuestionText)})", "")
-                    .Trim();
-            }
-
-            if (question.HasQuestionType(QuestionTypeEnum.ShortAnswer) ||
-                question.HasQuestionType(QuestionTypeEnum.Translate) ||
-                question.HasQuestionType(QuestionTypeEnum.Spelling) ||
-                question.HasQuestionType(QuestionTypeEnum.AudioResponse) ||
-                question.HasQuestionType(QuestionTypeEnum.Pronunciation))
-            {
-                return correctOption.OptionText;
-            }
-
-            if (question.HasQuestionType(QuestionTypeEnum.MultipleChoice) ||
-                question.HasQuestionType(QuestionTypeEnum.TrueFalse) ||
-                question.HasQuestionType(QuestionTypeEnum.ConversationCompletion) ||
-                question.HasQuestionType(QuestionTypeEnum.PictureBased) ||
-                question.HasQuestionType(QuestionTypeEnum.ImageLabeling) ||
-                question.HasQuestionType(QuestionTypeEnum.Listening) ||
-                question.HasQuestionType(QuestionTypeEnum.ReadingComprehension))
-            {
-                return correctOption.OptionText;
-            }
-
-            if (question.HasQuestionType(QuestionTypeEnum.Ordering) ||
-                question.HasQuestionType(QuestionTypeEnum.DragAndDrop))
-            {
-                return $"The correct order is: {correctOption.OptionText}";
-            }
-
-            if (question.HasQuestionType(QuestionTypeEnum.Matching))
-            {
-                return $"The correct match is: {correctOption.OptionText}";
-            }
-
+            var correct = question.Options.Where(o => o.IsCorrect).Select(o => o.OptionText).ToList();
             if (question.HasQuestionType(QuestionTypeEnum.MultipleAnswer))
-            {
-                var allCorrect = question.Options
-                    .Where(o => o.IsCorrect)
-                    .Select(o => o.OptionText);
-                return $"The correct answers are: {string.Join(", ", allCorrect)}";
-            }
+                return string.Join(", ", correct);
 
-            return correctOption.OptionText;
+            var text = correct.FirstOrDefault() ?? string.Empty;
+
+            // Old ordering data is stored as "The / team / fixed / it"
+            return text.Replace(" / ", " ");
         }
 
-        private string ExtractHint(string questionText)
-        {
-            var match = System.Text.RegularExpressions.Regex.Match(questionText, @"\(([^)]+)\)");
-            return match.Success ? match.Groups[1].Value : string.Empty;
-        }
         private async Task<List<UserAnswer>> GetUserAnswersFromCache(int userId)
         {
             string cacheKey = $"UserAnswers_{userId}";
@@ -231,37 +180,28 @@ namespace Services.Services
 
         private bool CheckAnswer(Question question, UserAnswerDto dto)
         {
-            bool isOptionBased =
-                question.HasQuestionType(QuestionTypeEnum.MultipleChoice) ||
-                question.HasQuestionType(QuestionTypeEnum.TrueFalse) ||
-                question.HasQuestionType(QuestionTypeEnum.ConversationCompletion) ||
-                question.HasQuestionType(QuestionTypeEnum.PictureBased) ||
-                question.HasQuestionType(QuestionTypeEnum.ImageLabeling);
-
-            if (isOptionBased && dto.SelectedOptionId.HasValue)
+            if (question.HasQuestionType(QuestionTypeEnum.MultipleAnswer))
             {
-                return question.Options
-                    .First(o => o.OptionId == dto.SelectedOptionId).IsCorrect;
+                var expected = question.Options.Where(o => o.IsCorrect).Select(o => o.OptionId).ToHashSet();
+                return dto.SelectedOptionIds != null && expected.SetEquals(dto.SelectedOptionIds);
             }
 
-            var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
-            if (correctOption == null) return false;
+            var selected = question.Options.FirstOrDefault(o => o.OptionId == dto.SelectedOptionId);
+            if (selected != null)
+                return selected.IsCorrect;
 
-            return NormalizeText(dto.UserAnswerText) == NormalizeText(correctOption.OptionText);
+            var answerText = NormalizeText(dto.UserAnswerText);
+            return question.Options.Any(o => o.IsCorrect && NormalizeText(o.OptionText) == answerText);
         }
 
-
-
+        // Punctuation, casing and extra spaces never make an answer wrong.
         private string NormalizeText(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return string.Empty;
 
-            return text
-                .Trim()
-                .ToLower()
-                .Replace("  ", " ")
-                .Replace("’", "'")
-                .TrimEnd('.', '?', '!', ',');
+            var cleaned = text.ToLowerInvariant().Replace('\u2019', '\'').Replace('\u2018', '\'');
+            cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[.,!?;:""()\[\]/\-]+", " ");
+            return System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", " ").Trim();
         }
 
         #endregion
