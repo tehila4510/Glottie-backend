@@ -19,6 +19,8 @@
 
 ## 🎬 Demo
 
+**🚀 Live demo:** [glottie-app.tryasp.net](https://glottie-app.tryasp.net/)
+
 <div align="center">
 
 <a href="docs/assets/demo.mp4"><img src="docs/assets/demo-thumbnail.png" alt="Watch the Glottie demo video" width="720" /></a>
